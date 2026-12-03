@@ -20,10 +20,7 @@ export default function AdminLayout() {
           marginBottom: 20
         }}
       >
-        <Link to="/admin/dashboard">Dashboard</Link>
-        <Link to="/admin/celebs">Celebrities</Link>
-        <Link to="/admin/bookings">Bookings</Link>
-        <Link to="/admin/showreel">Showreel order</Link>
+        <Link to="/admin/showreel">Videos &amp; categories</Link>
         <Link to="/admin/change-password">Change Password</Link>
         <button onClick={logout}>Logout</button>
       </nav>

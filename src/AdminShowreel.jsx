@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "./api";
-import { SHOWREEL } from "./showreel";
+import { SHOWREEL, SHOWREEL_CATEGORIES } from "./showreel";
 import "./admin-showreel.css";
 
 export default function AdminShowreel() {
@@ -8,6 +8,8 @@ export default function AdminShowreel() {
   const [savedOrder, setSavedOrder] = useState(() => SHOWREEL.map(project => project.slug));
   const [hiddenSlugs, setHiddenSlugs] = useState([]);
   const [savedHiddenSlugs, setSavedHiddenSlugs] = useState([]);
+  const [savedTitles, setSavedTitles] = useState(() => Object.fromEntries(SHOWREEL.map(project => [project.slug, project.title])));
+  const [savedTypes, setSavedTypes] = useState(() => Object.fromEntries(SHOWREEL.map(project => [project.slug, project.type])));
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -20,13 +22,24 @@ export default function AdminShowreel() {
       .then(({ data }) => {
         if (!active || !Array.isArray(data.order) || data.order.length !== SHOWREEL.length) return;
         const bySlug = new Map(SHOWREEL.map(project => [project.slug, project]));
-        const ordered = data.order.map(slug => bySlug.get(slug));
+        const titles = data.titles && typeof data.titles === "object" && !Array.isArray(data.titles) ? data.titles : {};
+        const types = data.types && typeof data.types === "object" && !Array.isArray(data.types) ? data.types : {};
+        const ordered = data.order.map(slug => {
+          const project = bySlug.get(slug);
+          return project ? {
+            ...project,
+            title: titles[slug] || project.title,
+            type: SHOWREEL_CATEGORIES.includes(types[slug]) ? types[slug] : project.type,
+          } : null;
+        });
         const hidden = Array.isArray(data.hiddenSlugs) ? data.hiddenSlugs.filter(slug => bySlug.has(slug)) : [];
         if (ordered.every(Boolean) && new Set(hidden).size === hidden.length && hidden.length < SHOWREEL.length) {
           setProjects(ordered);
           setSavedOrder(data.order);
           setHiddenSlugs(hidden);
           setSavedHiddenSlugs(hidden);
+          setSavedTitles(Object.fromEntries(ordered.map(project => [project.slug, project.title])));
+          setSavedTypes(Object.fromEntries(ordered.map(project => [project.slug, project.type])));
         }
       })
       .catch(() => {
@@ -57,10 +70,17 @@ export default function AdminShowreel() {
     setError("");
     setMessage("");
     try {
-      await api.put("/api/showreel/order", { order: projects.map(project => project.slug), hiddenSlugs });
-      setSavedOrder(projects.map(project => project.slug));
+      const defaultTitles = new Map(SHOWREEL.map(project => [project.slug, project.title]));
+      const normalizedProjects = projects.map(project => ({ ...project, title: project.title.trim() || defaultTitles.get(project.slug) }));
+      const titles = Object.fromEntries(normalizedProjects.map(project => [project.slug, project.title]));
+      const types = Object.fromEntries(normalizedProjects.map(project => [project.slug, project.type]));
+      await api.put("/api/showreel/order", { order: normalizedProjects.map(project => project.slug), hiddenSlugs, titles, types });
+      setProjects(normalizedProjects);
+      setSavedOrder(normalizedProjects.map(project => project.slug));
       setSavedHiddenSlugs(hiddenSlugs);
-      setMessage("Showreel settings saved. The order and visibility are live on the portfolio.");
+      setSavedTitles(titles);
+      setSavedTypes(types);
+      setMessage("Video names, categories, order, and visibility are live on the portfolio.");
     } catch (saveError) {
       setError(saveError.response?.data?.message || "Could not save. Sign in again and retry.");
     } finally {
@@ -78,9 +98,15 @@ export default function AdminShowreel() {
     setMessage("");
     setError("");
   };
+  const updateProject = (slug, field, value) => {
+    setProjects(current => current.map(project => project.slug === slug ? { ...project, [field]: value } : project));
+    setMessage("");
+    setError("");
+  };
   const hasOrderChanges = projects.some((project, index) => project.slug !== savedOrder[index]);
   const hasVisibilityChanges = hiddenSlugs.length !== savedHiddenSlugs.length || hiddenSlugs.some(slug => !savedHiddenSlugs.includes(slug));
-  const hasUnsavedChanges = hasOrderChanges || hasVisibilityChanges;
+  const hasMetadataChanges = projects.some(project => project.title.trim() !== (savedTitles[project.slug] || "") || project.type !== savedTypes[project.slug]);
+  const hasUnsavedChanges = hasOrderChanges || hasVisibilityChanges || hasMetadataChanges;
   const hiddenSet = new Set(hiddenSlugs);
   const visibleCount = projects.length - hiddenSlugs.length;
 
@@ -89,8 +115,8 @@ export default function AdminShowreel() {
       <div className="admin-showreel-heading">
         <div>
           <p className="admin-showreel-kicker">PORTFOLIO SETTINGS / 01</p>
-          <h1>Arrange the showreel</h1>
-          <p>Drag a project into place, or use the arrows. Hide any video you don’t want visitors to see, then publish the changes.</p>
+          <h1>Manage your videos</h1>
+          <p>Rename and recategorize videos, arrange their order, or hide clips from visitors. Publish when you’re ready.</p>
           <a className="admin-showreel-preview" href="https://www.vceleb.in/" target="_blank" rel="noreferrer">Preview public portfolio ↗</a>
           <p className="admin-showreel-count">{visibleCount} visible <span>·</span> {hiddenSlugs.length} hidden <span>·</span> {projects.length} total</p>
         </div>
@@ -98,7 +124,7 @@ export default function AdminShowreel() {
           {saving ? "Publishing…" : hasUnsavedChanges ? "Publish new order" : "Order is live ✓"}
         </button>
       </div>
-      <p className={`admin-showreel-state${hasUnsavedChanges ? " is-dirty" : ""}`} role="status">{hasUnsavedChanges ? "UNPUBLISHED CHANGES · publish to update the public site" : "PUBLIC SHOWREEL AND VIDEO VISIBILITY ARE IN SYNC"}</p>
+      <p className={`admin-showreel-state${hasUnsavedChanges ? " is-dirty" : ""}`} role="status">{hasUnsavedChanges ? "UNPUBLISHED CHANGES · publish to update the public site" : "PUBLIC VIDEO TITLES, CATEGORIES, ORDER, AND VISIBILITY ARE IN SYNC"}</p>
       {message && <p className="admin-showreel-notice" role="status">{message}</p>}
       {error && <p className="admin-showreel-error" role="alert">{error}</p>}
       {loading ? <p>Loading showreel…</p> : (
@@ -108,7 +134,14 @@ export default function AdminShowreel() {
               <span className="admin-showreel-grip" aria-hidden="true">⠿</span>
               <span className="admin-showreel-position">{String(index + 1).padStart(2, "0")}</span>
               <img src={project.poster} alt="" />
-              <span className="admin-showreel-title">{project.title}<small>{project.type} · {project.year}</small>{hiddenSet.has(project.slug) && <small className="admin-showreel-hidden-label">HIDDEN FROM PUBLIC SITE</small>}</span>
+              <div className="admin-showreel-title">
+                <input aria-label={`Video title for ${project.title}`} value={project.title} maxLength={100} onChange={event => updateProject(project.slug, "title", event.target.value)} />
+                <select aria-label={`Category for ${project.title}`} value={project.type} onChange={event => updateProject(project.slug, "type", event.target.value)}>
+                  {SHOWREEL_CATEGORIES.map(category => <option value={category} key={category}>{category}</option>)}
+                </select>
+                <small>{project.year}</small>
+                {hiddenSet.has(project.slug) && <small className="admin-showreel-hidden-label">HIDDEN FROM PUBLIC SITE</small>}
+              </div>
               <span className="admin-showreel-controls">
                 <button type="button" aria-label={"Move " + project.title + " up"} onClick={() => moveProject(index, index - 1)} disabled={index === 0}>↑</button>
                 <button type="button" aria-label={"Move " + project.title + " down"} onClick={() => moveProject(index, index + 1)} disabled={index === projects.length - 1}>↓</button>

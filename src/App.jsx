@@ -2,9 +2,6 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Home from "./Home";
 import Login from "./Login";
 import AdminLayout from "./AdminLayout";
-import AdminCelebs from "./AdminCelebs";
-import AdminBookings from "./AdminBookings";
-import AdminDashboard from "./AdminDashboard";
 import AdminChangePassword from "./AdminChangePassword";
 import AdminShowreel from "./AdminShowreel";
 import PrivateRoute from "./PrivateRoute";
@@ -25,10 +22,10 @@ export default function App() {
           </PrivateRoute>
         }
       >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboard />} />
-        <Route path="celebs" element={<AdminCelebs />} />
-        <Route path="bookings" element={<AdminBookings />} />
+        <Route index element={<Navigate to="showreel" replace />} />
+        <Route path="dashboard" element={<Navigate to="/admin/showreel" replace />} />
+        <Route path="celebs" element={<Navigate to="/admin/showreel" replace />} />
+        <Route path="bookings" element={<Navigate to="/admin/showreel" replace />} />
         <Route path="change-password" element={<AdminChangePassword />} />
         <Route path="showreel" element={<AdminShowreel />} />
       </Route>

@@ -37,3 +37,4 @@ export const SHOWREEL = clips.map(([slug, title, type], index) => ({
 }));
 
 export const SHOWREEL_FILTERS = ["Everything", "AI film", "Commercial", "Animation", "Motion"];
+export const SHOWREEL_CATEGORIES = ["Commercial", "AI film", "Animation", "Motion"];
