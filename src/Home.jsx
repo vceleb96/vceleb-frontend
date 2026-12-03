@@ -70,6 +70,12 @@ export default function Home() {
   const briefExamples = orderedShowreel.filter(project => briefCategoryTypes.includes(project.type));
   const recommendedProject = briefExamples.find(project => project.slug === recommendedSlug) ?? briefExamples[0] ?? null;
   const briefProject = briefExamples.find(project => project.slug === briefProjectSlug) ?? recommendedProject;
+  const changeBriefReference = offset => {
+    if (!briefExamples.length) return;
+    const currentIndex = Math.max(briefExamples.findIndex(project => project.slug === briefProject?.slug), 0);
+    const nextIndex = (currentIndex + offset + briefExamples.length) % briefExamples.length;
+    setBriefProjectSlug(briefExamples[nextIndex].slug);
+  };
   const briefText = [
     "VCELEB — CREATIVE BRIEF STARTER",
     "Project: " + briefType,
@@ -191,11 +197,9 @@ export default function Home() {
             <a className="brief-email-button" href={briefMailto}>Take it to email <Arrow diagonal /></a>
           </div>
           <div className={"brief-preview mood-" + briefMood.toLowerCase()}>
-            <div className="brief-preview-head"><span>LIVE CREATIVE DIRECTION</span><span>{String(Math.max(briefExamples.findIndex(project => project.slug === briefProject?.slug) + 1, 1)).padStart(2, "0")} / {String(briefExamples.length).padStart(2, "0")}</span></div>
-            {briefProject ? <button className="brief-feature" type="button" onClick={() => setSelectedProject(briefProject)} aria-label={"Open " + briefProject.title + " as a visual reference"}><img src={briefProject.poster} alt={briefProject.title + " visual reference"} /><span className="brief-feature-tag">A STARTING POINT <b>↗</b></span><strong>{briefProject.title}</strong></button> : <div className="brief-no-examples">No public clips in this direction yet.</div>}
-            <div className="brief-example-heading"><span>{briefType === "Brand campaign" ? "COMMERCIALS" : briefType === "AI film" ? "AI FILM" : "ANIMATION + MOTION"}</span><span>{briefExamples.length} REFERENCES</span></div>
-            {briefExamples.length > 0 && <div className="brief-example-track" role="group" aria-label="Choose a visual reference">{briefExamples.map(project => <button className={`brief-example-thumb${project.slug === briefProject?.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === briefProject?.slug} onClick={() => setBriefProjectSlug(project.slug)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div>}
-            <p className="brief-preview-meta">{briefType.toUpperCase()} <i>·</i> {briefMood.toUpperCase()}</p>
+            <div className="brief-preview-head"><span>LIVE CREATIVE DIRECTION</span></div>
+            {briefProject ? <button className="brief-feature" type="button" onClick={() => setSelectedProject(briefProject)} aria-label="Open the selected visual reference"><img src={briefProject.poster} alt="Selected visual reference" /><span className="brief-feature-tag">A STARTING POINT <b>↗</b></span></button> : <div className="brief-no-examples">No public clips in this direction yet.</div>}
+            {briefExamples.length > 1 && <div className="brief-reference-toolbar" role="group" aria-label="Browse visual references"><button type="button" aria-label="Previous film" onClick={() => changeBriefReference(-1)}>←</button><button type="button" aria-label="Next film" onClick={() => changeBriefReference(1)}>→</button></div>}
             <h3>{briefIdea.trim() || "A feeling, before a format."}</h3>
             <p className="brief-preview-deliverables">{briefDeliverables.length ? briefDeliverables.join("  /  ") : "Open to exploring the right format"}</p>
             <div className="brief-actions"><button type="button" onClick={copyBrief}>{briefCopied ? "Copied ✓" : "Copy this brief"}</button></div>
@@ -205,9 +209,9 @@ export default function Home() {
 
       <section className="work-section section-pad" id="work">
         <div className="section-topline"><span>02 / SELECTED WORK</span><span>IMAGINED · DIRECTED · MADE WITH AI</span></div>
-        <div className="work-heading-row"><div><p className="eyebrow eyebrow-muted">A FEW WORLDS I’VE BEEN BUILDING</p><h2>Made to make<br /><em>you feel.</em></h2></div><p className="work-description">Twenty-four short pieces, from story-led films and animation to product spots and motion studies. Open any frame to watch the full clip.</p></div>
+        <div className="work-heading-row"><div><p className="eyebrow eyebrow-muted">A FEW WORLDS I’VE BEEN BUILDING</p><h2>Made to make<br /><em>you feel.</em></h2></div><p className="work-description">Explore AI films, commercial work, animation, and motion. Open any frame to watch the full piece.</p></div>
         <div className="reel-control-row"><div className="filter-row" role="group" aria-label="Filter projects">
-          {SHOWREEL_FILTERS.map(filter => <button key={filter} className={`filter-button${activeFilter === filter ? " filter-active" : ""}`} onClick={() => setActiveFilter(filter)} type="button" aria-pressed={activeFilter === filter}>{filter}<span>{String(filter === "Everything" ? orderedShowreel.length : orderedShowreel.filter(project => project.type === filter).length).padStart(2, "0")}</span></button>)}
+          {SHOWREEL_FILTERS.map(filter => <button key={filter} className={`filter-button${activeFilter === filter ? " filter-active" : ""}`} onClick={() => setActiveFilter(filter)} type="button" aria-pressed={activeFilter === filter}>{filter}</button>)}
         </div><span className={`reel-sync${orderStatus === "Admin order is live" ? " is-live" : ""}`} role="status"><i />{orderStatus}</span></div>
         <div className="project-grid">
           {visibleProjects.map(project => <button className="project-card" key={project.id} type="button" onClick={() => setSelectedProject(project)} aria-label={`Play ${project.title}`}>
@@ -229,11 +233,11 @@ export default function Home() {
 
 
 
-      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:vceleb96@gmail.com">vceleb96@gmail.com <Arrow diagonal /></a></div></section>
+      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div></section>
 
       <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin panel <Arrow diagonal /></a><a href="mailto:vceleb96@gmail.com">Contact <Arrow diagonal /></a></div></footer>
 
-      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button><video key={selectedProject.slug} className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>{String(orderedShowreel.findIndex(project => project.slug === selectedProject.slug) + 1).padStart(2, "0")} / {String(orderedShowreel.length).padStart(2, "0")} · USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{orderedShowreel.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
+      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button><video key={selectedProject.slug} className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{orderedShowreel.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
     </main>
   );
 }
