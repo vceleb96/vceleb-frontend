@@ -6,6 +6,7 @@ import AdminCelebs from "./AdminCelebs";
 import AdminBookings from "./AdminBookings";
 import AdminDashboard from "./AdminDashboard";
 import AdminChangePassword from "./AdminChangePassword";
+import AdminShowreel from "./AdminShowreel";
 import PrivateRoute from "./PrivateRoute";
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="celebs" element={<AdminCelebs />} />
         <Route path="bookings" element={<AdminBookings />} />
         <Route path="change-password" element={<AdminChangePassword />} />
+        <Route path="showreel" element={<AdminShowreel />} />
       </Route>
 
       {/* FALLBACK */}

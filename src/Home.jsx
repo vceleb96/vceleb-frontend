@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
 import "./portfolio.css";
+import api from "./api";
 
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "→"}</span>;
@@ -18,19 +19,61 @@ function Artwork({ project, compact = false }) {
 }
 
 export default function Home() {
+  const [projectOrder, setProjectOrder] = useState(() => SHOWREEL.map(project => project.slug));
   const [activeFilter, setActiveFilter] = useState("Everything");
   const [selectedProject, setSelectedProject] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [briefType, setBriefType] = useState("AI film");
+  const [briefMood, setBriefMood] = useState("Cinematic");
+  const [briefIdea, setBriefIdea] = useState("");
+  const [briefDeliverables, setBriefDeliverables] = useState(["Hero film"]);
+  const [briefCopied, setBriefCopied] = useState(false);
+  const briefTypes = ["AI film", "Brand campaign", "Visual world"];
+  const briefMoods = ["Cinematic", "Surreal", "Playful", "Human"];
+  const deliverableOptions = ["Hero film", "Social cutdowns", "Key visuals"];
+  const recommendedSlug = briefType === "Brand campaign"
+    ? (briefMood === "Playful" ? "tvc-sports" : "tvc-ethnic")
+    : briefType === "Visual world"
+      ? (briefMood === "Playful" ? "2d-cartoon" : "sci-fi")
+      : (briefMood === "Surreal" ? "noir" : "ramayan");
+  const recommendedProject = SHOWREEL.find(project => project.slug === recommendedSlug);
+  const briefText = [
+    "VCELEB — CREATIVE BRIEF STARTER",
+    "Project: " + briefType,
+    "Feeling: " + briefMood,
+    "Deliverables: " + (briefDeliverables.join(", ") || "To be discussed"),
+    "First thought: " + (briefIdea.trim() || "Still taking shape"),
+  ].join("\n");
+  const briefMailto = "mailto:hello@vceleb.in?subject=" + encodeURIComponent("A project idea for Vceleb") + "&body=" + encodeURIComponent(briefText);
+  const toggleDeliverable = item => setBriefDeliverables(items => items.includes(item) ? items.filter(value => value !== item) : [...items, item]);
+  const copyBrief = () => navigator.clipboard.writeText(briefText).then(() => {
+    setBriefCopied(true);
+    window.setTimeout(() => setBriefCopied(false), 2200);
+  }).catch(() => setBriefCopied(false));
   const featuredProject = SHOWREEL.find(project => project.slug === "ramayan");
   const jumpTo = id => event => {
     event.preventDefault();
     setMenuOpen(false);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
+  const orderedShowreel = useMemo(() => {
+    const orderIndex = new Map(projectOrder.map((slug, index) => [slug, index]));
+    return [...SHOWREEL].sort((a, b) => (orderIndex.get(a.slug) ?? 0) - (orderIndex.get(b.slug) ?? 0));
+  }, [projectOrder]);
   const visibleProjects = useMemo(
-    () => activeFilter === "Everything" ? SHOWREEL : SHOWREEL.filter(project => project.type === activeFilter),
-    [activeFilter],
+    () => activeFilter === "Everything" ? orderedShowreel : orderedShowreel.filter(project => project.type === activeFilter),
+    [activeFilter, orderedShowreel],
   );
+
+  useEffect(() => {
+    let active = true;
+    api.get("/api/showreel/order").then(({ data }) => {
+      if (active && Array.isArray(data.order) && data.order.length === SHOWREEL.length && new Set(data.order).size === SHOWREEL.length && data.order.every(slug => SHOWREEL.some(project => project.slug === slug))) {
+        setProjectOrder(data.order);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -60,7 +103,7 @@ export default function Home() {
           <div className="eyebrow"><span className="status-dot" /> INDEPENDENT AI ARTIST <span className="eyebrow-line" /></div>
           <h1>Worlds made<br />of <em>what if.</em></h1>
           <p className="hero-intro">I create images, motion, and stories with AI — turning stray ideas into places you can almost step into.</p>
-          <div className="hero-actions"><a className="button button-dark" href="#/" onClick={jumpTo("work")}>Explore the work <Arrow /></a><span className="hero-location">OPEN FOR COLLABORATIONS<br />WORKING EVERYWHERE</span></div>
+          <div className="hero-actions"><a className="button button-dark" href="#/" onClick={jumpTo("work")}>Explore the work <Arrow /></a><a className="hero-brief-link" href="#/" onClick={jumpTo("brief")}>Start a brief <Arrow /></a><span className="hero-location">OPEN FOR COLLABORATIONS<br />WORKING EVERYWHERE</span></div>
         </div>
         <div className="hero-art-wrap" aria-label="Abstract generative art composition">
           <div className="hero-art">
@@ -98,9 +141,30 @@ export default function Home() {
 
       <section className="process-strip" aria-label="Creative process"><div><span>01</span><b>Start with a feeling</b></div><span className="process-arrow">→</span><div><span>02</span><b>Build a world</b></div><span className="process-arrow">→</span><div><span>03</span><b>Shape every frame</b></div><span className="process-arrow">→</span><div><span>04</span><b>Make it mean something</b></div></section>
 
-      <section className="contact-section" id="contact"><div className="contact-kicker">03 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:hello@vceleb.in" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:hello@vceleb.in">hello@vceleb.in <Arrow diagonal /></a></div></section>
 
-      <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="mailto:hello@vceleb.in">Contact <Arrow diagonal /></a></div></footer>
+      <section className="brief-section" id="brief">
+        <div className="brief-topline"><span>03 / LET’S MAKE A START</span><span>A SMALL IDEA CAN OPEN A BIG WORLD</span></div>
+        <div className="brief-intro"><div><p className="eyebrow eyebrow-muted">A COLLABORATION PLAYGROUND</p><h2>Bring me a feeling.<br /><em>We’ll find its form.</em></h2></div><p>Choose a direction, mix a few ingredients, and see a first creative brief take shape. It’s a conversation starter, not a commitment.</p></div>
+        <div className="brief-builder">
+          <div className="brief-controls">
+            <div className="brief-question"><span className="brief-number">01</span><div><p className="brief-label">WHAT ARE WE MAKING?</p><div className="brief-choice-grid">{briefTypes.map(option => <button key={option} type="button" className={"brief-choice" + (briefType === option ? " is-selected" : "")} aria-pressed={briefType === option} onClick={() => setBriefType(option)}>{option}<span>↗</span></button>)}</div></div></div>
+            <div className="brief-question"><span className="brief-number">02</span><div><p className="brief-label">WHAT SHOULD IT FEEL LIKE?</p><div className="brief-chip-row">{briefMoods.map(option => <button key={option} type="button" className={"brief-chip" + (briefMood === option ? " is-selected" : "")} aria-pressed={briefMood === option} onClick={() => setBriefMood(option)}>{option}</button>)}</div></div></div>
+            <div className="brief-question"><span className="brief-number">03</span><div><p className="brief-label">WHAT DO YOU NEED?</p><div className="brief-chip-row">{deliverableOptions.map(option => <button key={option} type="button" className={"brief-chip" + (briefDeliverables.includes(option) ? " is-selected" : "")} aria-pressed={briefDeliverables.includes(option)} onClick={() => toggleDeliverable(option)}>{briefDeliverables.includes(option) ? "✓ " : "+ "}{option}</button>)}</div></div></div>
+            <label className="brief-question brief-idea"><span className="brief-number">04</span><span><span className="brief-label">WHAT’S THE FIRST THOUGHT?</span><textarea value={briefIdea} onChange={event => setBriefIdea(event.target.value)} maxLength={240} placeholder="A memory, a mood, a strange little image…" rows={3} /><span className="brief-char-count">{briefIdea.length} / 240</span></span></label>
+          </div>
+          <div className={"brief-preview mood-" + briefMood.toLowerCase()}>
+            <div className="brief-preview-head"><span>LIVE CREATIVE DIRECTION</span><span>V / 01</span></div>
+            <button className="brief-feature" type="button" onClick={() => setSelectedProject(recommendedProject)} aria-label={"Open " + recommendedProject.title + " as a visual reference"}><img src={recommendedProject.poster} alt={recommendedProject.title + " visual reference"} /><span className="brief-feature-tag">A STARTING POINT <b>↗</b></span><strong>{recommendedProject.title}</strong></button>
+            <p className="brief-preview-meta">{briefType.toUpperCase()} <i>·</i> {briefMood.toUpperCase()}</p>
+            <h3>{briefIdea.trim() || "A feeling, before a format."}</h3>
+            <p className="brief-preview-deliverables">{briefDeliverables.length ? briefDeliverables.join("  /  ") : "Open to exploring the right format"}</p>
+            <div className="brief-actions"><button type="button" onClick={copyBrief}>{briefCopied ? "Copied ✓" : "Copy this brief"}</button><a href={briefMailto}>Take it to email <Arrow diagonal /></a></div>
+          </div>
+        </div>
+      </section>
+      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:hello@vceleb.in" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:hello@vceleb.in">hello@vceleb.in <Arrow diagonal /></a></div></section>
+
+      <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin <Arrow diagonal /></a><a href="mailto:hello@vceleb.in">Contact <Arrow diagonal /></a></div></footer>
 
       {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button><video className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div></section></div>}
     </main>
