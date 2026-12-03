@@ -20,3 +20,13 @@
 .admin-showreel-error{margin:14px 0;padding:13px 15px;background:#ff687010;border:1px solid #ff687055;color:#ffb0b5;font-size:12px}
 .admin-showreel-list{border-color:#254252}.admin-showreel-list li{border-color:#254252;background:#0a141e;color:#d9e8f1}.admin-showreel-list li:hover{background:#102231}.admin-showreel-list li.is-dragged{border-color:#49e4ff}.admin-showreel-position{color:#49e4ff}.admin-showreel-grip{color:#668394}.admin-showreel-title small{color:#829bab}.admin-showreel-controls button{border-color:#365365;background:#09131d;color:#c4d6e1}.admin-showreel-controls button:hover:not(:disabled){background:#49e4ff;border-color:#49e4ff;color:#061018}
 @media(max-width:600px){.admin-layout{padding:22px 14px!important}.admin-layout-heading{align-items:flex-start}.admin-layout-heading h2{font-size:26px}.admin-layout nav{gap:5px!important}.admin-layout nav a,.admin-layout nav button{font-size:10px;padding:8px}}
+.admin-showreel-count{margin:12px 0 0!important;color:#90a8b7!important;font:9px 'DM Mono',monospace!important;letter-spacing:.06em}
+.admin-showreel-count span{padding:0 5px;color:#49e4ff}
+.admin-showreel-list li.is-hidden{opacity:.7;background:#09111a}
+.admin-showreel-list li.is-hidden img{filter:grayscale(.8);opacity:.65}
+.admin-showreel-hidden-label{color:#ffb56a!important;letter-spacing:.08em}
+.admin-showreel-controls .visibility-toggle{width:auto;min-width:58px;padding:0 9px;border-color:#49e4ff66;color:#49e4ff;font:9px 'DM Mono',monospace;letter-spacing:.04em}
+.admin-showreel-controls .visibility-toggle:hover:not(:disabled){background:#49e4ff;color:#061018}
+.admin-showreel-controls .visibility-toggle.is-hidden{border-color:#b5ff6d66;color:#b5ff6d}
+.admin-showreel-controls .visibility-toggle.is-hidden:hover:not(:disabled){background:#b5ff6d;border-color:#b5ff6d;color:#061018}
+@media(max-width:600px){.admin-showreel-controls .visibility-toggle{min-width:48px;padding:0 5px}.contact-bottom{min-height:0;align-items:flex-start;flex-direction:column;padding:17px 0 0;gap:11px}.contact-bottom span{font-size:11px}.contact-bottom a{font-size:clamp(18px,5.4vw,23px);line-height:1.25}.contact-bottom a .arrow{font-size:19px}}

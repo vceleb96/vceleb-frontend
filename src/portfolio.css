@@ -99,3 +99,22 @@ body,.portfolio-shell{background:#070b12;color:#e4f1fa}
 .site-footer{background:#060a10;color:#7891a2}.footer-wordmark{color:#d8eaf4}.footer-wordmark .wordmark-mark{border-color:#49e4ff;color:#49e4ff}.footer-links a:hover{color:#49e4ff}
 .project-modal-backdrop{background:#02070cde}.project-modal{background:#0b141e;color:#e4f1fa;border:1px solid #285366;box-shadow:0 0 60px #49e4ff20}.modal-close{background:#101e2a;color:#e4f1fa;border:1px solid #49e4ff66}.modal-detail p:last-child{color:#a6bbc8}.modal-placeholder-note{color:#6f8999}
 @media(max-width:600px){.main-nav{background:#09121c;border-color:#1c3443}.menu-toggle{border-color:#326478}.menu-toggle span{background:#49e4ff}}
+
+/* Make collaboration details readable at a glance. */
+.contact-bottom{min-height:86px;align-items:center;gap:28px}
+.contact-bottom span{font-size:12px;letter-spacing:.1em;color:#9eb7c5}
+.contact-bottom a{font:600 clamp(19px,2.1vw,26px)/1.2 'DM Sans',Arial,sans-serif;letter-spacing:-.035em;color:#b5ff6d}
+.contact-bottom a .arrow{font-size:20px}
+
+.modal-project-picker{margin:12px 0 2px;border-top:1px solid #244352;padding-top:13px}
+.modal-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px;color:#8fa9b8;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.modal-picker-heading span:first-child{color:#49e4ff}
+.modal-project-track{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-color:#326377 #09121c;scrollbar-width:thin}
+.modal-project-thumb{flex:0 0 124px;scroll-snap-align:start;border:1px solid #274453;background:#09121c;color:#aec2cf;padding:0;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.modal-project-thumb img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:.72;transition:opacity .2s}
+.modal-project-thumb span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px;font-size:10px}
+.modal-project-thumb:hover{border-color:#49e4ff;color:#e4f1fa}.modal-project-thumb:hover img{opacity:1}
+.modal-project-thumb.is-current{border-color:#49e4ff;background:#49e4ff13;color:#e4f1fa;box-shadow:0 0 14px #49e4ff20}
+.modal-project-thumb.is-current img{opacity:1}
+.modal-project-thumb:focus-visible{outline:2px solid #b5ff6d;outline-offset:2px}
+@media(max-width:600px){.modal-picker-heading{align-items:flex-start;flex-direction:column;gap:5px}.modal-project-thumb{flex-basis:102px}.modal-project-thumb span{padding:7px;font-size:9px}}
