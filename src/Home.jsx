@@ -29,14 +29,12 @@ export default function Home() {
   const [briefType, setBriefType] = useState("AI film");
   const [briefMood, setBriefMood] = useState("Cinematic");
   const [briefIdea, setBriefIdea] = useState("");
-  const [briefDeliverables, setBriefDeliverables] = useState(["Hero film"]);
   const [briefProjectSlug, setBriefProjectSlug] = useState(null);
   const [briefCopied, setBriefCopied] = useState(false);
   const [heroProjectSlug, setHeroProjectSlug] = useState(null);
+  const [modalCategoryTypes, setModalCategoryTypes] = useState(null);
   const briefTypes = ["AI film", "Brand campaign", "Visual world"];
   const briefMoods = ["Cinematic", "Surreal", "Playful", "Human"];
-  const deliverableOptions = ["Hero film", "Social cutdowns", "Key visuals"];
-  const toggleDeliverable = item => setBriefDeliverables(items => items.includes(item) ? items.filter(value => value !== item) : [...items, item]);
   const copyBrief = () => navigator.clipboard.writeText(briefText).then(() => {
     setBriefCopied(true);
     window.setTimeout(() => setBriefCopied(false), 2200);
@@ -58,10 +56,10 @@ export default function Home() {
       .sort((a, b) => orderIndex.get(a.slug) - orderIndex.get(b.slug));
   }, [projectOrder, projectTitles, projectTypes]);
   const recommendedSlug = briefType === "Brand campaign"
-    ? (briefMood === "Playful" ? "tvc-sports" : "tvc-ethnic")
+    ? "tvc-ethnic"
     : briefType === "Visual world"
-      ? (briefMood === "Playful" ? "2d-cartoon" : "upscaled-4k")
-      : (briefMood === "Surreal" ? "noir" : "ramayan");
+      ? "2d-cartoon"
+      : "ramayan";
   const briefCategoryTypes = briefType === "Brand campaign"
     ? ["Commercial"]
     : briefType === "AI film"
@@ -70,6 +68,18 @@ export default function Home() {
   const briefExamples = orderedShowreel.filter(project => briefCategoryTypes.includes(project.type));
   const recommendedProject = briefExamples.find(project => project.slug === recommendedSlug) ?? briefExamples[0] ?? null;
   const briefProject = briefExamples.find(project => project.slug === briefProjectSlug) ?? recommendedProject;
+  const modalProjects = useMemo(
+    () => modalCategoryTypes ? orderedShowreel.filter(project => modalCategoryTypes.includes(project.type)) : orderedShowreel,
+    [modalCategoryTypes, orderedShowreel],
+  );
+  const openProject = (project, categoryTypes = null) => {
+    setModalCategoryTypes(categoryTypes);
+    setSelectedProject(project);
+  };
+  const closeProject = () => {
+    setSelectedProject(null);
+    setModalCategoryTypes(null);
+  };
   const changeBriefReference = offset => {
     if (!briefExamples.length) return;
     const currentIndex = Math.max(briefExamples.findIndex(project => project.slug === briefProject?.slug), 0);
@@ -80,7 +90,6 @@ export default function Home() {
     "VCELEB — CREATIVE BRIEF STARTER",
     "Project: " + briefType,
     "Feeling: " + briefMood,
-    "Deliverables: " + (briefDeliverables.join(", ") || "To be discussed"),
     "First thought: " + (briefIdea.trim() || "Still taking shape"),
     "Visual reference: " + (briefProject?.title || "To be selected"),
   ].join("\n");
@@ -96,14 +105,14 @@ export default function Home() {
   }, [orderedShowreel]);
   const surpriseMe = () => {
     const options = orderedShowreel.filter(project => project.slug !== selectedProject?.slug);
-    if (options.length) setSelectedProject(options[Math.floor(Math.random() * options.length)]);
+    if (options.length) openProject(options[Math.floor(Math.random() * options.length)]);
   };
   const chooseAdjacentProject = useCallback(offset => {
-    if (!orderedShowreel.length || !selectedProject) return;
-    const currentIndex = orderedShowreel.findIndex(project => project.slug === selectedProject.slug);
-    const nextIndex = (currentIndex + offset + orderedShowreel.length) % orderedShowreel.length;
-    setSelectedProject(orderedShowreel[nextIndex]);
-  }, [orderedShowreel, selectedProject]);
+    if (!modalProjects.length || !selectedProject) return;
+    const currentIndex = modalProjects.findIndex(project => project.slug === selectedProject.slug);
+    const nextIndex = (Math.max(currentIndex, 0) + offset + modalProjects.length) % modalProjects.length;
+    setSelectedProject(modalProjects[nextIndex]);
+  }, [modalProjects, selectedProject]);
 
   useEffect(() => {
     let active = true;
@@ -139,7 +148,7 @@ export default function Home() {
   useEffect(() => {
     if (!selectedProject) return undefined;
     const onKeyDown = event => {
-      if (event.key === "Escape") setSelectedProject(null);
+      if (event.key === "Escape") closeProject();
       if (event.key === "ArrowRight") chooseAdjacentProject(1);
       if (event.key === "ArrowLeft") chooseAdjacentProject(-1);
     };
@@ -149,7 +158,7 @@ export default function Home() {
       document.removeEventListener("keydown", onKeyDown);
       document.body.classList.remove("modal-open");
     };
-  }, [selectedProject, orderedShowreel, chooseAdjacentProject]);
+  }, [selectedProject, modalProjects, chooseAdjacentProject]);
 
   return (
     <main className="portfolio-shell">
@@ -172,7 +181,7 @@ export default function Home() {
           <div className="hero-actions"><a className="button button-dark" href="#/" onClick={jumpTo("work")}>Explore the work <Arrow /></a><button className="hero-surprise" type="button" onClick={surpriseMe}>Surprise me <span aria-hidden="true">✳</span></button><a className="hero-brief-link" href="#/" onClick={jumpTo("brief")}>Build a project brief <Arrow /></a><span className="hero-location">OPEN FOR COLLABORATIONS<br />WORKING EVERYWHERE</span></div>
         </div>
         <div className="hero-art-wrap" aria-label="Randomly rotating showreel preview">
-          <button className="hero-art" type="button" onClick={() => setSelectedProject(heroProject)} aria-label={`Play the ${heroProject.title} film`}>
+          <button className="hero-art" type="button" onClick={() => openProject(heroProject)} aria-label={`Play the ${heroProject.title} film`}>
             <video key={heroProject.slug} className="hero-art-video" src={heroProject.video} poster={heroProject.poster} autoPlay muted playsInline loop preload="metadata" aria-hidden="true" />
             <span className="hero-art-overlay" />
             <span className="hero-art-label">NOW PLAYING<br />{heroProject.title.toUpperCase()} · {heroProject.type.toUpperCase()}</span><span className="hero-art-index">V—26</span>
@@ -191,17 +200,15 @@ export default function Home() {
         <div className="brief-builder">
           <div className="brief-controls">
             <div className="brief-question"><span className="brief-number">01</span><div><p className="brief-label">WHAT ARE WE MAKING?</p><div className="brief-choice-grid">{briefTypes.map(option => <button key={option} type="button" className={"brief-choice" + (briefType === option ? " is-selected" : "")} aria-pressed={briefType === option} onClick={() => { setBriefType(option); setBriefProjectSlug(null); }}>{option}<span>↗</span></button>)}</div></div></div>
-            <div className="brief-question"><span className="brief-number">02</span><div><p className="brief-label">WHAT SHOULD IT FEEL LIKE?</p><div className="brief-chip-row">{briefMoods.map(option => <button key={option} type="button" className={"brief-chip" + (briefMood === option ? " is-selected" : "")} aria-pressed={briefMood === option} onClick={() => { setBriefMood(option); setBriefProjectSlug(null); }}>{option}</button>)}</div></div></div>
-            <div className="brief-question"><span className="brief-number">03</span><div><p className="brief-label">WHAT DO YOU NEED?</p><div className="brief-chip-row">{deliverableOptions.map(option => <button key={option} type="button" className={"brief-chip" + (briefDeliverables.includes(option) ? " is-selected" : "")} aria-pressed={briefDeliverables.includes(option)} onClick={() => toggleDeliverable(option)}>{briefDeliverables.includes(option) ? "✓ " : "+ "}{option}</button>)}</div></div></div>
-            <label className="brief-question brief-idea"><span className="brief-number">04</span><span><span className="brief-label">WHAT’S THE FIRST THOUGHT?</span><textarea value={briefIdea} onChange={event => setBriefIdea(event.target.value)} maxLength={240} placeholder="A memory, a mood, a strange little image…" rows={3} /><span className="brief-char-count">{briefIdea.length} / 240</span></span></label>
+            <div className="brief-question"><span className="brief-number">02</span><div><p className="brief-label">WHAT SHOULD IT FEEL LIKE?</p><div className="brief-chip-row">{briefMoods.map(option => <button key={option} type="button" className={"brief-chip" + (briefMood === option ? " is-selected" : "")} aria-pressed={briefMood === option} onClick={() => setBriefMood(option)}>{option}</button>)}</div></div></div>
+            <label className="brief-question brief-idea"><span className="brief-number">03</span><span><span className="brief-label">WHAT’S THE FIRST THOUGHT?</span><textarea value={briefIdea} onChange={event => setBriefIdea(event.target.value)} maxLength={240} placeholder="A memory, a mood, a strange little image…" rows={3} /><span className="brief-char-count">{briefIdea.length} / 240</span></span></label>
             <a className="brief-email-button" href={briefMailto}>Take it to email <Arrow diagonal /></a>
           </div>
           <div className={"brief-preview mood-" + briefMood.toLowerCase()}>
             <div className="brief-preview-head"><span>LIVE CREATIVE DIRECTION</span></div>
-            {briefProject ? <button className="brief-feature" type="button" onClick={() => setSelectedProject(briefProject)} aria-label="Open the selected visual reference"><img src={briefProject.poster} alt="Selected visual reference" /><span className="brief-feature-tag">A STARTING POINT <b>↗</b></span></button> : <div className="brief-no-examples">No public clips in this direction yet.</div>}
+            {briefProject ? <button className="brief-feature" type="button" onClick={() => openProject(briefProject, briefCategoryTypes)} aria-label="Open the selected visual reference"><img src={briefProject.poster} alt="Selected visual reference" /><span className="brief-feature-tag">A STARTING POINT <b>↗</b></span></button> : <div className="brief-no-examples">No public clips in this direction yet.</div>}
             {briefExamples.length > 1 && <div className="brief-reference-toolbar" role="group" aria-label="Browse visual references"><button type="button" aria-label="Previous film" onClick={() => changeBriefReference(-1)}>←</button><button type="button" aria-label="Next film" onClick={() => changeBriefReference(1)}>→</button></div>}
             <h3>{briefIdea.trim() || "A feeling, before a format."}</h3>
-            <p className="brief-preview-deliverables">{briefDeliverables.length ? briefDeliverables.join("  /  ") : "Open to exploring the right format"}</p>
             <div className="brief-actions"><button type="button" onClick={copyBrief}>{briefCopied ? "Copied ✓" : "Copy this brief"}</button></div>
           </div>
         </div>
@@ -214,7 +221,7 @@ export default function Home() {
           {SHOWREEL_FILTERS.map(filter => <button key={filter} className={`filter-button${activeFilter === filter ? " filter-active" : ""}`} onClick={() => setActiveFilter(filter)} type="button" aria-pressed={activeFilter === filter}>{filter}</button>)}
         </div><span className={`reel-sync${orderStatus === "Admin order is live" ? " is-live" : ""}`} role="status"><i />{orderStatus}</span></div>
         <div className="project-grid">
-          {visibleProjects.map(project => <button className="project-card" key={project.id} type="button" onClick={() => setSelectedProject(project)} aria-label={`Play ${project.title}`}>
+          {visibleProjects.map(project => <button className="project-card" key={project.id} type="button" onClick={() => openProject(project)} aria-label={`Play ${project.title}`}>
             <Artwork project={project} compact />
             <span className="project-meta"><span>{project.type} <b>·</b> {project.year}</span><Arrow diagonal /></span>
             <span className="project-title">{project.title}</span>
@@ -233,11 +240,11 @@ export default function Home() {
 
 
 
-      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div></section>
+      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:vceleb96@gmail.com">vceleb96@gmail.com <Arrow diagonal /></a></div></section>
 
       <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin panel <Arrow diagonal /></a><a href="mailto:vceleb96@gmail.com">Contact <Arrow diagonal /></a></div></footer>
 
-      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button><video key={selectedProject.slug} className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{orderedShowreel.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
+      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={closeProject}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={closeProject}>×</button><video key={selectedProject.slug} className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{modalProjects.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
     </main>
   );
 }

@@ -127,5 +127,9 @@ body,.portfolio-shell{background:#070b12;color:#e4f1fa}
 .brief-reference-toolbar button{width:42px;height:38px;border:1px solid #326377;background:#0c1a27;color:#49e4ff;font-size:20px;line-height:1;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
 .brief-reference-toolbar button:hover{background:#49e4ff;color:#061018;border-color:#49e4ff;transform:translateY(-1px)}
 .brief-reference-toolbar button:focus-visible{outline:2px solid #b5ff6d;outline-offset:2px}
+.brief-preview.mood-cinematic .brief-feature img{filter:saturate(.86) contrast(1.12) brightness(.92)}
+.brief-preview.mood-surreal .brief-feature img{filter:hue-rotate(28deg) saturate(1.18)}
+.brief-preview.mood-playful .brief-feature img{filter:saturate(1.4) brightness(1.08) hue-rotate(-7deg)}
+.brief-preview.mood-human .brief-feature img{filter:sepia(.18) saturate(.88) contrast(.96)}
 .contact-section .contact-main{padding-bottom:24px}
 @media(max-width:600px){.brief-reference-toolbar{margin-bottom:16px}.contact-section .contact-main{padding-bottom:12px}}
