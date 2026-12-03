@@ -5,6 +5,7 @@ import "./admin-showreel.css";
 
 export default function AdminShowreel() {
   const [projects, setProjects] = useState(SHOWREEL);
+  const [savedOrder, setSavedOrder] = useState(() => SHOWREEL.map(project => project.slug));
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -18,7 +19,10 @@ export default function AdminShowreel() {
         if (!active || !Array.isArray(data.order) || data.order.length !== SHOWREEL.length) return;
         const bySlug = new Map(SHOWREEL.map(project => [project.slug, project]));
         const ordered = data.order.map(slug => bySlug.get(slug));
-        if (ordered.every(Boolean)) setProjects(ordered);
+        if (ordered.every(Boolean)) {
+          setProjects(ordered);
+          setSavedOrder(data.order);
+        }
       })
       .catch(() => {
         if (active) setError("Could not load the saved order. Try signing in again.");
@@ -45,6 +49,7 @@ export default function AdminShowreel() {
     setMessage("");
     try {
       await api.put("/api/showreel/order", { order: projects.map(project => project.slug) });
+      setSavedOrder(projects.map(project => project.slug));
       setMessage("New order saved. It’s now live on the portfolio.");
     } catch (saveError) {
       setError(saveError.response?.data?.message || "Could not save. Sign in again and retry.");
@@ -58,6 +63,7 @@ export default function AdminShowreel() {
     moveProject(draggedIndex, targetIndex);
     setDraggedIndex(null);
   };
+  const hasUnsavedChanges = projects.some((project, index) => project.slug !== savedOrder[index]);
 
   return (
     <main className="admin-showreel">
@@ -65,12 +71,14 @@ export default function AdminShowreel() {
         <div>
           <p className="admin-showreel-kicker">PORTFOLIO SETTINGS / 01</p>
           <h1>Arrange the showreel</h1>
-          <p>Drag a project into place, or use the arrows. Your order appears for every visitor after you save.</p>
+          <p>Drag a project into place, or use the arrows. Save to publish the new order for every visitor.</p>
+          <a className="admin-showreel-preview" href="https://www.vceleb.in/" target="_blank" rel="noreferrer">Preview public portfolio ↗</a>
         </div>
-        <button className="admin-showreel-save" type="button" onClick={saveOrder} disabled={saving || loading}>
-          {saving ? "Saving…" : "Save order"}
+        <button className={`admin-showreel-save${hasUnsavedChanges ? " has-changes" : ""}`} type="button" onClick={saveOrder} disabled={saving || loading || !hasUnsavedChanges}>
+          {saving ? "Publishing…" : hasUnsavedChanges ? "Publish new order" : "Order is live ✓"}
         </button>
       </div>
+      <p className={`admin-showreel-state${hasUnsavedChanges ? " is-dirty" : ""}`} role="status">{hasUnsavedChanges ? "UNPUBLISHED CHANGES · save to update the public site" : "PUBLIC SHOWREEL IS IN SYNC"}</p>
       {message && <p className="admin-showreel-notice" role="status">{message}</p>}
       {error && <p className="admin-showreel-error" role="alert">{error}</p>}
       {loading ? <p>Loading showreel…</p> : (

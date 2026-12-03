@@ -9,8 +9,8 @@ export default function AdminLayout() {
   };
 
   return (
-    <div style={{ padding: 16, maxWidth: 1200, margin: "auto" }}>
-      <h2>Admin Panel</h2>
+    <div className="admin-layout" style={{ padding: 16, maxWidth: 1200, margin: "auto" }}>
+      <div className="admin-layout-heading"><div><span>VCELEB / PRIVATE STUDIO</span><h2>Admin panel</h2></div><Link to="/">View portfolio ↗</Link></div>
 
       <nav
         style={{
