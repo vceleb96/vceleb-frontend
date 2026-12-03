@@ -167,6 +167,7 @@ export default function Home() {
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-label="Toggle navigation" onClick={() => setMenuOpen(open => !open)}><span /><span /></button>
         <nav className={`main-nav${menuOpen ? " nav-open" : ""}`} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
           <a href="#/" onClick={jumpTo("work")}>Selected work</a>
+          <a href="#/" onClick={jumpTo("previous-projects")}>Previous projects</a>
           <a href="#/" onClick={jumpTo("about")}>About</a>
           <a href="#/" onClick={jumpTo("contact")} className="nav-contact">Let’s talk <Arrow diagonal /></a>
           <a href="#/admin/login" className="nav-admin">Admin panel <Arrow diagonal /></a>
@@ -230,8 +231,29 @@ export default function Home() {
         <div className="work-footnote"><span>MORE EXPERIMENTS ARE ALWAYS IN PROGRESS</span><span>SCROLL, FILTER, OPEN A WORLD ↗</span></div>
       </section>
 
+      <section className="previous-projects section-pad" id="previous-projects">
+        <div className="section-topline"><span>03 / PREVIOUS PROJECTS</span><span>MORE WORK, OUT IN THE WORLD</span></div>
+        <div className="previous-projects-intro"><h2>Beyond the<br /><em>showreel.</em></h2><p>A few projects hosted on YouTube and Higgsfield.</p></div>
+        <div className="previous-project-grid">
+          <article className="previous-project-card">
+            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/7WKshs_tfxY" title="Previous project on YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
+            <a className="previous-project-link" href="https://youtu.be/7WKshs_tfxY?si=dKipwwxDrZNdPHNt" target="_blank" rel="noreferrer">Open on YouTube <Arrow diagonal /></a>
+          </article>
+          <article className="previous-project-card">
+            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/4xxCMK0gE40?list=PLN1o3DUirbX0&amp;index=2" title="Previous project on YouTube playlist" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
+            <a className="previous-project-link" href="https://www.youtube.com/watch?v=4xxCMK0gE40&amp;list=PLN1o3DUirbX0&amp;index=2" target="_blank" rel="noreferrer">Open on YouTube <Arrow diagonal /></a>
+          </article>
+          <article className="previous-project-card">
+            <a className="higgsfield-project-card" href="https://higgsfield.ai/@shripalmorakhia/projects/mukti-the-liberation" target="_blank" rel="noreferrer" aria-label="View Mukti — The Liberation on Higgsfield">
+              <span className="higgsfield-card-kicker">HIGGSFIELD PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Mukti<br /><em>The Liberation</em></span><span className="higgsfield-card-action">VIEW PROJECT <Arrow diagonal /></span>
+            </a>
+            <a className="previous-project-link" href="https://higgsfield.ai/@shripalmorakhia/projects/mukti-the-liberation" target="_blank" rel="noreferrer">Open on Higgsfield <Arrow diagonal /></a>
+          </article>
+        </div>
+      </section>
+
       <section className="manifesto" id="about">
-        <div className="manifesto-aside"><span>03 / THE PRACTICE</span><span className="manifesto-star">✳</span></div>
+        <div className="manifesto-aside"><span>04 / THE PRACTICE</span><span className="manifesto-star">✳</span></div>
         <div className="manifesto-content"><p className="eyebrow">A HUMAN POINT OF VIEW, WITH NEW TOOLS</p><h2>AI can make<br />almost anything.<br /><em>Meaning is still made by us.</em></h2><p className="manifesto-copy">My process blends image models, motion tools, and a lot of deliberate editing. The technology is part of the palette; the story, taste, and decisions are what make the work mine.</p><a href="#/" onClick={jumpTo("contact")} className="text-link">A little more about the process <Arrow diagonal /></a></div>
         <div className="manifesto-side-art"><span>IDEA</span><i>✳</i><span>IMAGE</span><i>✳</i><span>FEELING</span></div>
       </section>
@@ -240,7 +262,7 @@ export default function Home() {
 
 
 
-      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:vceleb96@gmail.com">vceleb96@gmail.com <Arrow diagonal /></a></div></section>
+      <section className="contact-section" id="contact"><div className="contact-kicker">05 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vceleb96@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:vceleb96@gmail.com">vceleb96@gmail.com <Arrow diagonal /></a></div></section>
 
       <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin panel <Arrow diagonal /></a><a href="mailto:vceleb96@gmail.com">Contact <Arrow diagonal /></a></div></footer>
 
