@@ -44,7 +44,7 @@ export default function Home() {
     "Deliverables: " + (briefDeliverables.join(", ") || "To be discussed"),
     "First thought: " + (briefIdea.trim() || "Still taking shape"),
   ].join("\n");
-  const briefMailto = "mailto:hello@vceleb.in?subject=" + encodeURIComponent("A project idea for Vceleb") + "&body=" + encodeURIComponent(briefText);
+  const briefMailto = "mailto:vebs811@gmail.com?subject=" + encodeURIComponent("A project idea for Vceleb") + "&body=" + encodeURIComponent(briefText);
   const toggleDeliverable = item => setBriefDeliverables(items => items.includes(item) ? items.filter(value => value !== item) : [...items, item]);
   const copyBrief = () => navigator.clipboard.writeText(briefText).then(() => {
     setBriefCopied(true);
@@ -162,9 +162,9 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:hello@vceleb.in" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:hello@vceleb.in">hello@vceleb.in <Arrow diagonal /></a></div></section>
+      <section className="contact-section" id="contact"><div className="contact-kicker">04 / HAVE A GOOD IDEA?</div><div className="contact-main"><h2>Let’s make<br /><em>something felt.</em></h2><a href="mailto:vebs811@gmail.com" className="contact-circle" aria-label="Email Vceleb">SAY HELLO <Arrow diagonal /></a></div><div className="contact-bottom"><span>OPEN TO CREATIVE COLLABORATIONS</span><a href="mailto:vebs811@gmail.com">vebs811@gmail.com <Arrow diagonal /></a></div></section>
 
-      <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin <Arrow diagonal /></a><a href="mailto:hello@vceleb.in">Contact <Arrow diagonal /></a></div></footer>
+      <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin <Arrow diagonal /></a><a href="mailto:vebs811@gmail.com">Contact <Arrow diagonal /></a></div></footer>
 
       {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={() => setSelectedProject(null)}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={() => setSelectedProject(null)}>×</button><video className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div></section></div>}
     </main>
