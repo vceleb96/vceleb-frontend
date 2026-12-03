@@ -133,3 +133,9 @@ body,.portfolio-shell{background:#070b12;color:#e4f1fa}
 .brief-preview.mood-human .brief-feature img{filter:sepia(.18) saturate(.88) contrast(.96)}
 .contact-section .contact-main{padding-bottom:24px}
 @media(max-width:600px){.brief-reference-toolbar{margin-bottom:16px}.contact-section .contact-main{padding-bottom:12px}}
+
+/* In the mobile hero, keep both footer cues in normal flow to avoid overlap. */
+@media(max-width:600px){
+  .scroll-cue{position:static;left:auto;bottom:auto;align-self:flex-start;width:max-content;margin:30px 0 0;}
+  .hero-bottom-mark{position:static;right:auto;bottom:auto;align-self:flex-start;margin:14px 0 0;text-align:left;white-space:nowrap;font-size:7px;}
+}
