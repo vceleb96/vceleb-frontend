@@ -39,6 +39,7 @@
 .site-header{position:sticky;top:0;background:#f1f0ebed;backdrop-filter:blur(12px)}
 @media(max-width:850px){.main-nav{gap:20px}.nav-admin{padding:9px 10px}.reel-control-row{align-items:flex-start;flex-direction:column;gap:0}.reel-sync{padding:0 9px 14px}}
 @media(max-width:600px){.main-nav{gap:18px}.nav-admin{padding:10px 12px}.hero-surprise{padding:7px 0}.hero-art-play{top:14px;left:14px}.reel-control-row{gap:2px}.reel-control-row .filter-row{width:100%}.reel-sync{padding:0 8px 13px}}
+@media(min-width:851px){.site-header{padding-left:5%;padding-right:5%}.main-nav{gap:clamp(16px,1.8vw,24px);font-size:11px}}
 
 /* SCI-FI ART DIRECTION — deep space surfaces, readable ice-white type, electric accents. */
 :root{color:#e4f1fa;background:#070b12;scrollbar-color:#24485a #080d14}
