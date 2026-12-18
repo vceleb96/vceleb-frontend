@@ -25,6 +25,16 @@ const clips = [
   ["upscaled-4k", "Upscaled 4K", "Motion"],
 ];
 
+const youtubeVideosBySlug = {
+  '2d-cartoon': 'ZKnsqt8Ve-E',
+  'animated-pixie': 'cn_ytgHQ4g8',
+  drama: 'h3dmcv4Pdik',
+  horror: 'GIlBycSQDtU',
+  noir: 'm56pBRUbc-Y',
+  'tvc-sports': 'v1MV5vIPWKk',
+  'tvc-shoes': 'BIjLZQihVA0',
+  'tvc-ethnic': 'onJv-_7Z41M',
+};
 export const SHOWREEL = clips.map(([slug, title, type], index) => ({
   id: String(index + 1).padStart(2, "0"),
   slug,
@@ -33,6 +43,7 @@ export const SHOWREEL = clips.map(([slug, title, type], index) => ({
   year: slug.startsWith("hf-") ? "2026" : "2025–26",
   video: `./showreel/videos/${slug}.mp4`,
   poster: `./showreel/posters/${slug}.jpg`,
+  youtubeId: youtubeVideosBySlug[slug] || null,
   note: "An AI-made moving image from the Vceleb showreel.",
 }));
 

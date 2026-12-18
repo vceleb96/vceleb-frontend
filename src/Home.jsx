@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
 import "./portfolio.css";
 import api from "./api";
@@ -7,6 +7,19 @@ function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "→"}</span>;
 }
 
+function ShowreelPlayer({ project, hero = false }) {
+  if (!project.youtubeId) {
+    return <video key={project.slug} className={hero ? "hero-art-video" : "modal-video"} src={project.video} poster={project.poster} controls={!hero} autoPlay muted={hero} playsInline loop={hero} preload={hero ? "metadata" : "auto"} />;
+  }
+
+  const parameters = new URLSearchParams({ autoplay: "1", controls: hero ? "0" : "1", mute: hero ? "1" : "0", playsinline: "1", rel: "0" });
+  if (hero) {
+    parameters.set("loop", "1");
+    parameters.set("playlist", project.youtubeId);
+  }
+
+  return <iframe key={project.slug} className={hero ? "hero-art-video hero-art-iframe" : "modal-video modal-video-iframe"} src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(project.youtubeId) + "?" + parameters.toString()} title={project.title + " film"} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
+}
 function Artwork({ project, compact = false }) {
   return (
     <div className={`artwork${compact ? " artwork-compact" : ""}`}>
@@ -31,7 +44,13 @@ export default function Home() {
   const [briefIdea, setBriefIdea] = useState("");
   const [briefProjectSlug, setBriefProjectSlug] = useState(null);
   const [briefCopied, setBriefCopied] = useState(false);
-  const [heroProjectSlug, setHeroProjectSlug] = useState(null);
+  const [heroProjectSlug, setHeroProjectSlug] = useState(() => {
+    const externallyHosted = SHOWREEL.filter(project => project.youtubeId);
+    const initialPool = externallyHosted.length ? externallyHosted : SHOWREEL;
+    return initialPool[Math.floor(Math.random() * initialPool.length)]?.slug ?? null;
+  });
+  const heroPlayerRef = useRef(null);
+  const [heroPlayerVisible, setHeroPlayerVisible] = useState(false);
   const [modalCategoryTypes, setModalCategoryTypes] = useState(null);
   const briefTypes = ["AI film", "Brand campaign", "Visual world"];
   const briefMoods = ["Cinematic", "Surreal", "Playful", "Human"];
@@ -98,11 +117,15 @@ export default function Home() {
     () => activeFilter === "Everything" ? orderedShowreel : orderedShowreel.filter(project => project.type === activeFilter),
     [activeFilter, orderedShowreel],
   );
-  const heroProject = orderedShowreel.find(project => project.slug === heroProjectSlug) ?? orderedShowreel[0];
-  const pickRandomHeroProject = useCallback(currentSlug => {
-    const candidates = orderedShowreel.filter(project => project.slug !== currentSlug);
-    return candidates[Math.floor(Math.random() * candidates.length)] ?? orderedShowreel[0];
+  const heroPool = useMemo(() => {
+    const externallyHostedProjects = orderedShowreel.filter(project => project.youtubeId);
+    return externallyHostedProjects.length ? externallyHostedProjects : orderedShowreel;
   }, [orderedShowreel]);
+  const heroProject = heroPool.find(project => project.slug === heroProjectSlug) ?? heroPool[0];
+  const pickRandomHeroProject = useCallback(currentSlug => {
+    const candidates = heroPool.filter(project => project.slug !== currentSlug);
+    return candidates[Math.floor(Math.random() * candidates.length)] ?? heroPool[0];
+  }, [heroPool]);
   const surpriseMe = () => {
     const options = orderedShowreel.filter(project => project.slug !== selectedProject?.slug);
     if (options.length) openProject(options[Math.floor(Math.random() * options.length)]);
@@ -131,19 +154,22 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!orderedShowreel.length) return;
-    setHeroProjectSlug(current => orderedShowreel.some(project => project.slug === current)
-      ? current
-      : pickRandomHeroProject()?.slug ?? null);
-  }, [orderedShowreel, pickRandomHeroProject]);
+    const element = heroPlayerRef.current;
+    if (!element || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroPlayerVisible(entry.isIntersecting && entry.intersectionRatio >= 0.5);
+    }, { threshold: [0, 0.5, 1] });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
-    if (orderedShowreel.length < 2) return undefined;
+    if (orderedShowreel.length < 2 || !heroPlayerVisible || selectedProject) return undefined;
     const timer = window.setInterval(() => {
       setHeroProjectSlug(current => pickRandomHeroProject(current)?.slug ?? current);
     }, 12000);
     return () => window.clearInterval(timer);
-  }, [orderedShowreel.length, pickRandomHeroProject]);
+  }, [orderedShowreel.length, pickRandomHeroProject, heroPlayerVisible, selectedProject]);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -182,12 +208,15 @@ export default function Home() {
           <div className="hero-actions"><a className="button button-dark" href="#/" onClick={jumpTo("work")}>Explore the work <Arrow /></a><button className="hero-surprise" type="button" onClick={surpriseMe}>Surprise me <span aria-hidden="true">✳</span></button><a className="hero-brief-link" href="#/" onClick={jumpTo("brief")}>Build a project brief <Arrow /></a><span className="hero-location">OPEN FOR COLLABORATIONS<br />WORKING EVERYWHERE</span></div>
         </div>
         <div className="hero-art-wrap" aria-label="Randomly rotating showreel preview">
-          <button className="hero-art" type="button" onClick={() => openProject(heroProject)} aria-label={`Play the ${heroProject.title} film`}>
-            <video key={heroProject.slug} className="hero-art-video" src={heroProject.video} poster={heroProject.poster} autoPlay muted playsInline loop preload="metadata" aria-hidden="true" />
-            <span className="hero-art-overlay" />
-            <span className="hero-art-label">NOW PLAYING<br />{heroProject.title.toUpperCase()} · {heroProject.type.toUpperCase()}</span><span className="hero-art-index">V—26</span>
-            <span className="hero-art-play"><span aria-hidden="true">▶</span> OPEN THIS FILM</span>
-          </button>
+          <div className="hero-art hero-video-frame" ref={heroPlayerRef}>
+            {heroProject.youtubeId && (!heroPlayerVisible || selectedProject)
+              ? <img className="hero-art-video hero-art-poster" src={heroProject.poster} alt="" />
+              : <ShowreelPlayer project={heroProject} hero />}
+          </div>
+          <div className="hero-video-caption">
+            <span className="hero-art-label">NOW PLAYING<br />{heroProject.title.toUpperCase()} · {heroProject.type.toUpperCase()}</span>
+            <button className="hero-art-play" type="button" onClick={() => openProject(heroProject)}>OPEN THIS FILM <Arrow diagonal /></button>
+          </div>
           <button className="hero-art-next" type="button" onClick={() => setHeroProjectSlug(pickRandomHeroProject(heroProject.slug)?.slug ?? heroProject.slug)}>NEXT FILM <Arrow diagonal /></button>
           <span className="hero-side-note">GENERATIVE IMAGE · STUDY NO. 01</span>
         </div>
@@ -266,7 +295,7 @@ export default function Home() {
 
       <footer className="site-footer"><a className="wordmark footer-wordmark" href="#/" onClick={jumpTo("top")}><span className="wordmark-mark">V</span><span>VCELEB<span className="wordmark-dot">.</span></span></a><span>INDEPENDENT AI ARTIST · © 2026</span><div className="footer-links"><a href="#/admin/login">Admin panel <Arrow diagonal /></a><a href="mailto:vceleb96@gmail.com">Contact <Arrow diagonal /></a></div></footer>
 
-      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={closeProject}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={closeProject}>×</button><video key={selectedProject.slug} className="modal-video" src={selectedProject.video} poster={selectedProject.poster} controls autoPlay playsInline /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{modalProjects.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
+      {selectedProject && <div className="project-modal-backdrop" role="presentation" onClick={closeProject}><section className="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={event => event.stopPropagation()}><button className="modal-close" type="button" aria-label="Close project details" onClick={closeProject}>×</button><ShowreelPlayer project={selectedProject} /><div className="modal-detail"><div><p className="eyebrow eyebrow-muted">{selectedProject.type} · {selectedProject.year} · V / {selectedProject.id}</p><h2 id="modal-title">{selectedProject.title}</h2></div><p>{selectedProject.note}<br /><span className="modal-placeholder-note">Made with AI tools · original showreel clip</span></p></div><div className="modal-project-picker"><div className="modal-picker-heading"><span>MORE WORLDS</span><span>USE ← → TO BROWSE</span></div><div className="modal-project-track" role="group" aria-label="Choose another project">{modalProjects.map(project => <button className={`modal-project-thumb${project.slug === selectedProject.slug ? " is-current" : ""}`} key={project.slug} type="button" aria-pressed={project.slug === selectedProject.slug} aria-label={`Play ${project.title}`} onClick={() => setSelectedProject(project)}><img src={project.poster} alt="" loading="lazy" /><span>{project.title}</span></button>)}</div></div></section></div>}
     </main>
   );
 }
