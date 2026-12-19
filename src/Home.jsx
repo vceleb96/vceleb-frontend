@@ -162,14 +162,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (orderedShowreel.length < 2 || !heroPlayerVisible || selectedProject) return undefined;
-    const timer = window.setInterval(() => {
-      setHeroProjectSlug(current => pickRandomHeroProject(current)?.slug ?? current);
-    }, 12000);
-    return () => window.clearInterval(timer);
-  }, [orderedShowreel.length, pickRandomHeroProject, heroPlayerVisible, selectedProject]);
-
-  useEffect(() => {
     if (!selectedProject) return undefined;
     const onKeyDown = event => {
       if (event.key === "Escape") closeProject();
