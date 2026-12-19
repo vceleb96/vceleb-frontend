@@ -3,7 +3,7 @@ import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
 import "./portfolio.css";
 import api from "./api";
 
-const PUBLIC_SHOWREEL = SHOWREEL.filter(project => Boolean(project.youtubeId));
+const PUBLIC_SHOWREEL = SHOWREEL.filter(project => Boolean(project.youtubeId || project.driveId));
 const PUBLIC_FILTERS = SHOWREEL_FILTERS.filter(filter => filter === "Everything" || PUBLIC_SHOWREEL.some(project => project.type === filter));
 
 function Arrow({ diagonal = false }) {
@@ -11,6 +11,11 @@ function Arrow({ diagonal = false }) {
 }
 
 function ShowreelPlayer({ project, hero = false }) {
+  if (project.driveId) {
+    const src = `https://drive.google.com/file/d/${encodeURIComponent(project.driveId)}/preview?autoplay=1`;
+    return <iframe key={project.slug} className={hero ? "hero-art-video hero-art-iframe" : "modal-video modal-video-iframe"} src={src} title={project.title + " film"} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
+  }
+
   if (!project.youtubeId) {
     return <video key={project.slug} className={hero ? "hero-art-video" : "modal-video"} src={project.video} poster={project.poster} controls={!hero} autoPlay muted={hero} playsInline loop={hero} preload={hero ? "metadata" : "auto"} />;
   }
@@ -119,7 +124,7 @@ export default function Home() {
     [activeFilter, orderedShowreel],
   );
   const heroPool = useMemo(() => {
-    return orderedShowreel.filter(project => project.youtubeId);
+    return orderedShowreel.filter(project => project.youtubeId || project.driveId);
   }, [orderedShowreel]);
   const heroProject = heroPool.find(project => project.slug === heroProjectSlug) ?? heroPool[0];
   const pickRandomHeroProject = useCallback(currentSlug => {

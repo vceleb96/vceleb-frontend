@@ -23,6 +23,7 @@ const clips = [
   ["tvc-shoes", "TVC — Shoes", "Commercial"],
   ["tvc-sports", "TVC — Sports", "Commercial"],
   ["upscaled-4k", "Upscaled 4K", "Motion"],
+  ["ep-1", "Ep 1", "Animation"],
 ];
 
 const youtubeVideosBySlug = {
@@ -35,6 +36,9 @@ const youtubeVideosBySlug = {
   'tvc-shoes': 'BIjLZQihVA0',
   'tvc-ethnic': 'onJv-_7Z41M',
 };
+const driveVideosBySlug = {
+  "ep-1": "1EJ57Yh_NVn9ocoYagstEpzqVlTOm-bUi",
+};
 export const SHOWREEL = clips.map(([slug, title, type], index) => ({
   id: String(index + 1).padStart(2, "0"),
   slug,
@@ -42,8 +46,11 @@ export const SHOWREEL = clips.map(([slug, title, type], index) => ({
   type,
   year: slug.startsWith("hf-") ? "2026" : "2025–26",
   video: `./showreel/videos/${slug}.mp4`,
-  poster: `./showreel/posters/${slug}.jpg`,
+  poster: driveVideosBySlug[slug]
+    ? `https://drive.google.com/thumbnail?id=${driveVideosBySlug[slug]}&sz=w1280`
+    : `./showreel/posters/${slug}.jpg`,
   youtubeId: youtubeVideosBySlug[slug] || null,
+  driveId: driveVideosBySlug[slug] || null,
   note: "An AI-made moving image from the Vceleb showreel.",
 }));
 
