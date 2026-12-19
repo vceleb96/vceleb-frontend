@@ -3,6 +3,9 @@ import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
 import "./portfolio.css";
 import api from "./api";
 
+const PUBLIC_SHOWREEL = SHOWREEL.filter(project => Boolean(project.youtubeId));
+const PUBLIC_FILTERS = SHOWREEL_FILTERS.filter(filter => filter === "Everything" || PUBLIC_SHOWREEL.some(project => project.type === filter));
+
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "→"}</span>;
 }
@@ -32,7 +35,7 @@ function Artwork({ project, compact = false }) {
 }
 
 export default function Home() {
-  const [projectOrder, setProjectOrder] = useState(() => SHOWREEL.map(project => project.slug));
+  const [projectOrder, setProjectOrder] = useState(() => PUBLIC_SHOWREEL.map(project => project.slug));
   const [projectTitles, setProjectTitles] = useState({});
   const [projectTypes, setProjectTypes] = useState({});
   const [orderStatus, setOrderStatus] = useState("Checking live order");
@@ -45,9 +48,7 @@ export default function Home() {
   const [briefProjectSlug, setBriefProjectSlug] = useState(null);
   const [briefCopied, setBriefCopied] = useState(false);
   const [heroProjectSlug, setHeroProjectSlug] = useState(() => {
-    const externallyHosted = SHOWREEL.filter(project => project.youtubeId);
-    const initialPool = externallyHosted.length ? externallyHosted : SHOWREEL;
-    return initialPool[Math.floor(Math.random() * initialPool.length)]?.slug ?? null;
+    return PUBLIC_SHOWREEL[Math.floor(Math.random() * PUBLIC_SHOWREEL.length)]?.slug ?? null;
   });
   const heroPlayerRef = useRef(null);
   const [heroPlayerVisible, setHeroPlayerVisible] = useState(false);
@@ -65,7 +66,7 @@ export default function Home() {
   };
   const orderedShowreel = useMemo(() => {
     const orderIndex = new Map(projectOrder.map((slug, index) => [slug, index]));
-    return SHOWREEL
+    return PUBLIC_SHOWREEL
       .filter(project => orderIndex.has(project.slug))
       .map(project => ({
         ...project,
@@ -118,8 +119,7 @@ export default function Home() {
     [activeFilter, orderedShowreel],
   );
   const heroPool = useMemo(() => {
-    const externallyHostedProjects = orderedShowreel.filter(project => project.youtubeId);
-    return externallyHostedProjects.length ? externallyHostedProjects : orderedShowreel;
+    return orderedShowreel.filter(project => project.youtubeId);
   }, [orderedShowreel]);
   const heroProject = heroPool.find(project => project.slug === heroProjectSlug) ?? heroPool[0];
   const pickRandomHeroProject = useCallback(currentSlug => {
@@ -142,7 +142,10 @@ export default function Home() {
     api.get("/api/showreel/order").then(({ data }) => {
       if (!active) return;
       if (Array.isArray(data.order) && new Set(data.order).size === data.order.length && data.order.every(slug => SHOWREEL.some(project => project.slug === slug))) {
-        setProjectOrder(data.order);
+        const publicSlugs = new Set(PUBLIC_SHOWREEL.map(project => project.slug));
+        const publicOrder = data.order.filter(slug => publicSlugs.has(slug));
+        const missingPublicSlugs = PUBLIC_SHOWREEL.map(project => project.slug).filter(slug => !publicOrder.includes(slug));
+        setProjectOrder([...publicOrder, ...missingPublicSlugs]);
         setProjectTitles(data.titles && typeof data.titles === "object" && !Array.isArray(data.titles) ? data.titles : {});
         setProjectTypes(data.types && typeof data.types === "object" && !Array.isArray(data.types) ? data.types : {});
         setOrderStatus(data.order.length ? "Admin order is live" : "No videos are public");
@@ -248,7 +251,7 @@ export default function Home() {
         <div className="section-topline"><span>02 / SELECTED WORK</span><span>IMAGINED · DIRECTED · MADE WITH AI</span></div>
         <div className="work-heading-row"><div><p className="eyebrow eyebrow-muted">A FEW WORLDS I’VE BEEN BUILDING</p><h2>Made to make<br /><em>you feel.</em></h2></div><p className="work-description">Explore AI films, commercial work, animation, and motion. Open any frame to watch the full piece.</p></div>
         <div className="reel-control-row"><div className="filter-row" role="group" aria-label="Filter projects">
-          {SHOWREEL_FILTERS.map(filter => <button key={filter} className={`filter-button${activeFilter === filter ? " filter-active" : ""}`} onClick={() => setActiveFilter(filter)} type="button" aria-pressed={activeFilter === filter}>{filter}</button>)}
+          {PUBLIC_FILTERS.map(filter => <button key={filter} className={`filter-button${activeFilter === filter ? " filter-active" : ""}`} onClick={() => setActiveFilter(filter)} type="button" aria-pressed={activeFilter === filter}>{filter}</button>)}
         </div><span className={`reel-sync${orderStatus === "Admin order is live" ? " is-live" : ""}`} role="status"><i />{orderStatus}</span></div>
         <div className="project-grid">
           {visibleProjects.map(project => <button className="project-card" key={project.id} type="button" onClick={() => openProject(project)} aria-label={`Play ${project.title}`}>
