@@ -175,3 +175,9 @@ body,.portfolio-shell{background:#070b12;color:#e4f1fa}
 .project-modal>.modal-close{position:relative;top:auto;right:auto;display:block;margin:0 0 12px auto}
 .project-modal>.modal-video-iframe{width:100%;height:auto;max-height:min(65vh,520px);aspect-ratio:16/9;border:0}
 @media(max-width:600px){.hero-video-caption{align-items:flex-start;flex-direction:column;gap:8px;padding:8px 0 12px}.hero-video-caption .hero-art-label{font-size:8px}.hero-art-next{padding:9px 11px}}
+
+/* Keep the mobile hero player wide enough for its video and Drive controls. */
+@media(max-width:600px){
+  .hero-art-wrap{width:100%;max-width:none;margin:42px 0 0}
+  .hero-art{height:auto;aspect-ratio:16/9}
+}
