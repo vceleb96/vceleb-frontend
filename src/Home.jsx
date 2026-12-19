@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
+import { SHOWREEL, SHOWREEL_FILTERS, PUBLIC_SHOWREEL_CATEGORIES, LEGACY_DEFAULT_TITLES } from "./showreel";
 import "./portfolio.css";
 import api from "./api";
 
@@ -44,7 +44,7 @@ export default function Home() {
   const heroPlayerRef = useRef(null);
   const [heroPlayerVisible, setHeroPlayerVisible] = useState(false);
   const [modalCategoryTypes, setModalCategoryTypes] = useState(null);
-  const briefTypes = ["AI film", "Brand campaign", "Visual world"];
+  const briefTypes = ["AI film", "Visual world", "Brand campaign", "Animation"];
   const briefMoods = ["Cinematic", "Surreal", "Playful", "Human"];
   const copyBrief = () => navigator.clipboard.writeText(briefText).then(() => {
     setBriefCopied(true);
@@ -61,21 +61,25 @@ export default function Home() {
       .filter(project => orderIndex.has(project.slug))
       .map(project => ({
         ...project,
-        title: projectTitles[project.slug] || project.title,
-        type: projectTypes[project.slug] || project.type,
+        title: projectTitles[project.slug] && projectTitles[project.slug] !== LEGACY_DEFAULT_TITLES[project.slug] ? projectTitles[project.slug] : project.title,
+        type: PUBLIC_SHOWREEL_CATEGORIES.includes(projectTypes[project.slug]) ? projectTypes[project.slug] : project.type,
       }))
       .sort((a, b) => orderIndex.get(a.slug) - orderIndex.get(b.slug));
   }, [projectOrder, projectTitles, projectTypes]);
   const recommendedSlug = briefType === "Brand campaign"
     ? "tvc-ethnic"
     : briefType === "Visual world"
-      ? "2d-cartoon"
-      : "ramayan";
+      ? "single-shot-bee"
+      : briefType === "Animation"
+        ? "stop-motion"
+        : "drama";
   const briefCategoryTypes = briefType === "Brand campaign"
-    ? ["Commercial"]
-    : briefType === "AI film"
-      ? ["AI film"]
-      : ["Animation", "Motion"];
+    ? ["TVC"]
+    : briefType === "Visual world"
+      ? ["Camera Movement"]
+      : briefType === "Animation"
+        ? ["Animation"]
+        : ["Movie scene"];
   const briefExamples = orderedShowreel.filter(project => briefCategoryTypes.includes(project.type));
   const recommendedProject = briefExamples.find(project => project.slug === recommendedSlug) ?? briefExamples[0] ?? null;
   const briefProject = briefExamples.find(project => project.slug === briefProjectSlug) ?? recommendedProject;
@@ -258,6 +262,16 @@ export default function Home() {
         <div className="section-topline"><span>03 / PREVIOUS PROJECTS</span><span>MORE WORK, OUT IN THE WORLD</span></div>
         <div className="previous-projects-intro"><h2>Beyond the<br /><em>showreel.</em></h2><p>Selected projects beyond the showreel.</p></div>
         <div className="previous-project-grid">
+          <article className="previous-project-card">
+            <a className="higgsfield-project-card" href="https://youtu.be/7WKshs_tfxY?si=dKipwwxDrZNdPHNt" target="_blank" rel="noreferrer" aria-label="Open previous project on YouTube">
+              <span className="higgsfield-card-kicker">PREVIOUS PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Watch<br /><em>project link</em></span><span className="higgsfield-card-action">OPEN ON YOUTUBE <Arrow diagonal /></span>
+            </a>
+          </article>
+          <article className="previous-project-card">
+            <a className="higgsfield-project-card" href="https://www.youtube.com/watch?v=4xxCMK0gE40&amp;list=PLN1o3DUirbX0&amp;index=2" target="_blank" rel="noreferrer" aria-label="Open previous project playlist on YouTube">
+              <span className="higgsfield-card-kicker">PREVIOUS PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Watch<br /><em>project playlist</em></span><span className="higgsfield-card-action">OPEN ON YOUTUBE <Arrow diagonal /></span>
+            </a>
+          </article>
           <article className="previous-project-card">
             <a className="higgsfield-project-card" href="https://higgsfield.ai/@shripalmorakhia/projects/mukti-the-liberation" target="_blank" rel="noreferrer" aria-label="View Mukti — The Liberation on Higgsfield">
               <span className="higgsfield-card-kicker">HIGGSFIELD PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Mukti<br /><em>The Liberation</em></span><span className="higgsfield-card-action">VIEW PROJECT <Arrow diagonal /></span>

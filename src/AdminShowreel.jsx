@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "./api";
-import { SHOWREEL, SHOWREEL_CATEGORIES } from "./showreel";
+import { SHOWREEL, SHOWREEL_CATEGORIES, PUBLIC_SHOWREEL_CATEGORIES, LEGACY_DEFAULT_TITLES } from "./showreel";
 import "./admin-showreel.css";
 
 export default function AdminShowreel() {
@@ -20,22 +20,27 @@ export default function AdminShowreel() {
     let active = true;
     api.get("/api/showreel/admin/order")
       .then(({ data }) => {
-        if (!active || !Array.isArray(data.order) || data.order.length !== SHOWREEL.length) return;
+        if (!active || !Array.isArray(data.order)) return;
         const bySlug = new Map(SHOWREEL.map(project => [project.slug, project]));
         const titles = data.titles && typeof data.titles === "object" && !Array.isArray(data.titles) ? data.titles : {};
         const types = data.types && typeof data.types === "object" && !Array.isArray(data.types) ? data.types : {};
-        const ordered = data.order.map(slug => {
+        const savedOrder = [...new Set(data.order.filter(slug => bySlug.has(slug)))];
+        if (!savedOrder.length) return;
+        const savedSlugs = new Set(savedOrder);
+        const normalizedOrder = [...savedOrder, ...SHOWREEL.map(project => project.slug).filter(slug => !savedSlugs.has(slug))];
+        const ordered = normalizedOrder.map(slug => {
           const project = bySlug.get(slug);
+          const allowedTypes = project?.driveId ? PUBLIC_SHOWREEL_CATEGORIES : SHOWREEL_CATEGORIES;
           return project ? {
             ...project,
-            title: titles[slug] || project.title,
-            type: SHOWREEL_CATEGORIES.includes(types[slug]) ? types[slug] : project.type,
+            title: titles[slug] && titles[slug] !== LEGACY_DEFAULT_TITLES[slug] ? titles[slug] : project.title,
+            type: allowedTypes.includes(types[slug]) ? types[slug] : project.type,
           } : null;
         });
         const hidden = Array.isArray(data.hiddenSlugs) ? data.hiddenSlugs.filter(slug => bySlug.has(slug)) : [];
         if (ordered.every(Boolean) && new Set(hidden).size === hidden.length && hidden.length < SHOWREEL.length) {
           setProjects(ordered);
-          setSavedOrder(data.order);
+          setSavedOrder(normalizedOrder);
           setHiddenSlugs(hidden);
           setSavedHiddenSlugs(hidden);
           setSavedTitles(Object.fromEntries(ordered.map(project => [project.slug, project.title])));
@@ -137,7 +142,7 @@ export default function AdminShowreel() {
               <div className="admin-showreel-title">
                 <input aria-label={`Video title for ${project.title}`} value={project.title} maxLength={100} onChange={event => updateProject(project.slug, "title", event.target.value)} />
                 <select aria-label={`Category for ${project.title}`} value={project.type} onChange={event => updateProject(project.slug, "type", event.target.value)}>
-                  {SHOWREEL_CATEGORIES.map(category => <option value={category} key={category}>{category}</option>)}
+                  {(project.driveId ? PUBLIC_SHOWREEL_CATEGORIES : SHOWREEL_CATEGORIES).map(category => <option value={category} key={category}>{category}</option>)}
                 </select>
                 <small>{project.year}</small>
                 {hiddenSet.has(project.slug) && <small className="admin-showreel-hidden-label">HIDDEN FROM PUBLIC SITE</small>}
