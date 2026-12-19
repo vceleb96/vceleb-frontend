@@ -30,6 +30,7 @@ const driveVideosBySlug = {
   "ep-1": "1EJ57Yh_NVn9ocoYagstEpzqVlTOm-bUi",
   "ep-2": "10LoHEOs7Mb1fnEJTclcAYwV2aNiJAfka",
   "ep-3": "1ZJ3W8ipuBmiX_NsGEKaS-pfZK_gx-Xjw",
+  "ep-4": "1YxeNDuheB-rm6-XSzHxh70pDL6a868rG",
   "stop-motion": "1PQePztQ8KoBSdR5ZZfibCKyMPpmyI5y2",
   "2d-cartoon": "14P5I3rINbXd1ptWelxkfWdcb3KXbi1SJ",
   "animated-pixie": "1kJc5TPZMP3dbUvE4Xm4ihHfa75asZ1nt",
@@ -70,6 +71,7 @@ clips.push(
   ["informative-video", "Informative video", "Animation"],
   ["ep-2", "Ep 2", "Vertical series"],
   ["ep-3", "Ep 3", "Vertical series"],
+  ["ep-4", "Ep 4", "Vertical series"],
 );
 export const SHOWREEL = clips.map(([slug, title, type], index) => ({
   id: String(index + 1).padStart(2, "0"),
