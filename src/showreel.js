@@ -20,7 +20,7 @@ const clips = [
   ["suspense", "Suspense", "AI film"],
   ["tvc-clothing", "Clothing 1", "TVC"],
   ["tvc-ethnic", "Clothing ethnic", "TVC"],
-  ["tvc-shoes", "Shoes / Brand", "Animation"],
+  ["tvc-shoes", "Shoes / Brand", "TVC"],
   ["tvc-sports", "Sports", "TVC"],
   ["upscaled-4k", "Upscaled 4K", "Motion"],
   ["ep-1", "Ep 1", "Vertical series"],

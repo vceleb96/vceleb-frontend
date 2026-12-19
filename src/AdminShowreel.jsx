@@ -34,7 +34,7 @@ export default function AdminShowreel() {
           return project ? {
             ...project,
             title: titles[slug] && titles[slug] !== LEGACY_DEFAULT_TITLES[slug] ? titles[slug] : project.title,
-            type: allowedTypes.includes(types[slug]) ? types[slug] : project.type,
+            type: allowedTypes.includes(types[slug]) && !(slug === "tvc-shoes" && types[slug] === "Animation") ? types[slug] : project.type,
           } : null;
         });
         const hidden = Array.isArray(data.hiddenSlugs) ? data.hiddenSlugs.filter(slug => bySlug.has(slug)) : [];

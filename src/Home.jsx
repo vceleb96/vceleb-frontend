@@ -62,7 +62,7 @@ export default function Home() {
       .map(project => ({
         ...project,
         title: projectTitles[project.slug] && projectTitles[project.slug] !== LEGACY_DEFAULT_TITLES[project.slug] ? projectTitles[project.slug] : project.title,
-        type: PUBLIC_SHOWREEL_CATEGORIES.includes(projectTypes[project.slug]) ? projectTypes[project.slug] : project.type,
+        type: PUBLIC_SHOWREEL_CATEGORIES.includes(projectTypes[project.slug]) && !(project.slug === "tvc-shoes" && projectTypes[project.slug] === "Animation") ? projectTypes[project.slug] : project.type,
       }))
       .sort((a, b) => orderIndex.get(a.slug) - orderIndex.get(b.slug));
   }, [projectOrder, projectTitles, projectTypes]);
@@ -263,14 +263,10 @@ export default function Home() {
         <div className="previous-projects-intro"><h2>Beyond the<br /><em>showreel.</em></h2><p>Selected projects beyond the showreel.</p></div>
         <div className="previous-project-grid">
           <article className="previous-project-card">
-            <a className="higgsfield-project-card" href="https://youtu.be/7WKshs_tfxY?si=dKipwwxDrZNdPHNt" target="_blank" rel="noreferrer" aria-label="Open previous project on YouTube">
-              <span className="higgsfield-card-kicker">PREVIOUS PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Watch<br /><em>project link</em></span><span className="higgsfield-card-action">OPEN ON YOUTUBE <Arrow diagonal /></span>
-            </a>
+            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/7WKshs_tfxY" title="Previous project on YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
           </article>
           <article className="previous-project-card">
-            <a className="higgsfield-project-card" href="https://www.youtube.com/watch?v=4xxCMK0gE40&amp;list=PLN1o3DUirbX0&amp;index=2" target="_blank" rel="noreferrer" aria-label="Open previous project playlist on YouTube">
-              <span className="higgsfield-card-kicker">PREVIOUS PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Watch<br /><em>project playlist</em></span><span className="higgsfield-card-action">OPEN ON YOUTUBE <Arrow diagonal /></span>
-            </a>
+            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/4xxCMK0gE40?list=PLN1o3DUirbX0&amp;index=2" title="Previous project playlist on YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
           </article>
           <article className="previous-project-card">
             <a className="higgsfield-project-card" href="https://higgsfield.ai/@shripalmorakhia/projects/mukti-the-liberation" target="_blank" rel="noreferrer" aria-label="View Mukti — The Liberation on Higgsfield">
