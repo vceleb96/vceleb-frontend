@@ -3,7 +3,7 @@ import { SHOWREEL, SHOWREEL_FILTERS } from "./showreel";
 import "./portfolio.css";
 import api from "./api";
 
-const PUBLIC_SHOWREEL = SHOWREEL.filter(project => Boolean(project.youtubeId || project.driveId));
+const PUBLIC_SHOWREEL = SHOWREEL.filter(project => Boolean(project.driveId));
 const PUBLIC_FILTERS = SHOWREEL_FILTERS.filter(filter => filter === "Everything" || PUBLIC_SHOWREEL.some(project => project.type === filter));
 
 function Arrow({ diagonal = false }) {
@@ -11,22 +11,8 @@ function Arrow({ diagonal = false }) {
 }
 
 function ShowreelPlayer({ project, hero = false }) {
-  if (project.driveId) {
-    const src = `https://drive.google.com/file/d/${encodeURIComponent(project.driveId)}/preview?autoplay=1`;
-    return <iframe key={project.slug} className={hero ? "hero-art-video hero-art-iframe" : "modal-video modal-video-iframe"} src={src} title={project.title + " film"} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
-  }
-
-  if (!project.youtubeId) {
-    return <video key={project.slug} className={hero ? "hero-art-video" : "modal-video"} src={project.video} poster={project.poster} controls={!hero} autoPlay muted={hero} playsInline loop={hero} preload={hero ? "metadata" : "auto"} />;
-  }
-
-  const parameters = new URLSearchParams({ autoplay: "1", controls: hero ? "0" : "1", mute: hero ? "1" : "0", playsinline: "1", rel: "0" });
-  if (hero) {
-    parameters.set("loop", "1");
-    parameters.set("playlist", project.youtubeId);
-  }
-
-  return <iframe key={project.slug} className={hero ? "hero-art-video hero-art-iframe" : "modal-video modal-video-iframe"} src={"https://www.youtube-nocookie.com/embed/" + encodeURIComponent(project.youtubeId) + "?" + parameters.toString()} title={project.title + " film"} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
+  const src = `https://drive.google.com/file/d/${encodeURIComponent(project.driveId)}/preview?autoplay=1`;
+  return <iframe key={project.slug} className={hero ? "hero-art-video hero-art-iframe" : "modal-video modal-video-iframe"} src={src} title={project.title + " film"} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />;
 }
 function Artwork({ project, compact = false }) {
   return (
@@ -124,7 +110,7 @@ export default function Home() {
     [activeFilter, orderedShowreel],
   );
   const heroPool = useMemo(() => {
-    return orderedShowreel.filter(project => project.youtubeId || project.driveId);
+    return orderedShowreel.filter(project => project.driveId);
   }, [orderedShowreel]);
   const heroProject = heroPool.find(project => project.slug === heroProjectSlug) ?? heroPool[0];
   const pickRandomHeroProject = useCallback(currentSlug => {
@@ -217,7 +203,7 @@ export default function Home() {
         </div>
         <div className="hero-art-wrap" aria-label="Randomly rotating showreel preview">
           <div className="hero-art hero-video-frame" ref={heroPlayerRef}>
-            {heroProject.youtubeId && (!heroPlayerVisible || selectedProject)
+            {heroProject.driveId && (!heroPlayerVisible || selectedProject)
               ? <img className="hero-art-video hero-art-poster" src={heroProject.poster} alt="" />
               : <ShowreelPlayer project={heroProject} hero />}
           </div>
@@ -270,16 +256,8 @@ export default function Home() {
 
       <section className="previous-projects section-pad" id="previous-projects">
         <div className="section-topline"><span>03 / PREVIOUS PROJECTS</span><span>MORE WORK, OUT IN THE WORLD</span></div>
-        <div className="previous-projects-intro"><h2>Beyond the<br /><em>showreel.</em></h2><p>A few projects hosted on YouTube and Higgsfield.</p></div>
+        <div className="previous-projects-intro"><h2>Beyond the<br /><em>showreel.</em></h2><p>Selected projects beyond the showreel.</p></div>
         <div className="previous-project-grid">
-          <article className="previous-project-card">
-            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/7WKshs_tfxY" title="Previous project on YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
-            <a className="previous-project-link" href="https://youtu.be/7WKshs_tfxY?si=dKipwwxDrZNdPHNt" target="_blank" rel="noreferrer">Open on YouTube <Arrow diagonal /></a>
-          </article>
-          <article className="previous-project-card">
-            <div className="previous-project-frame"><iframe src="https://www.youtube-nocookie.com/embed/4xxCMK0gE40?list=PLN1o3DUirbX0&amp;index=2" title="Previous project on YouTube playlist" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
-            <a className="previous-project-link" href="https://www.youtube.com/watch?v=4xxCMK0gE40&amp;list=PLN1o3DUirbX0&amp;index=2" target="_blank" rel="noreferrer">Open on YouTube <Arrow diagonal /></a>
-          </article>
           <article className="previous-project-card">
             <a className="higgsfield-project-card" href="https://higgsfield.ai/@shripalmorakhia/projects/mukti-the-liberation" target="_blank" rel="noreferrer" aria-label="View Mukti — The Liberation on Higgsfield">
               <span className="higgsfield-card-kicker">HIGGSFIELD PROJECT</span><span className="higgsfield-card-orbit" aria-hidden="true" /><span className="higgsfield-card-title">Mukti<br /><em>The Liberation</em></span><span className="higgsfield-card-action">VIEW PROJECT <Arrow diagonal /></span>
